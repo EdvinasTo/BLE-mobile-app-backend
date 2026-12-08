@@ -3,6 +3,7 @@ package httpapi
 import (
 	"net/http"
 
+	"nectere/docs"
 	"nectere/internal/auth"
 	"nectere/internal/domain/admin"
 	"nectere/internal/domain/connection"
@@ -34,6 +35,11 @@ type RouterDeps struct {
 
 func NewRouter(d RouterDeps) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /openapi.yaml", serveOpenAPI)
+	mux.HandleFunc("GET /docs", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/docs/", http.StatusPermanentRedirect)
+	})
+	mux.HandleFunc("GET /docs/", serveSwaggerUI)
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -104,4 +110,20 @@ func NewRouter(d RouterDeps) http.Handler {
 	mux.Handle("GET /api/admin/sessions", protected(d.Admin.Sessions))
 
 	return CORS(mux)
+}
+
+func serveOpenAPI(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(docs.OpenAPI)
+}
+
+func serveSwaggerUI(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/docs" && r.URL.Path != "/docs/" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write(docs.SwaggerUI)
 }

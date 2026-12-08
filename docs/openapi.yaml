@@ -5,8 +5,10 @@ info:
   description: Complete OpenAPI description of the routes registered by the Nectere Go HTTP server. Protected endpoints
     require a JWT bearer token. Legacy group and availability routes are documented for backward compatibility.
 servers:
-  - url:  http://9.205.27.198:8080
-    description: development server
+  - url: https://ble-mobile-app-backend-production.up.railway.app
+    description: Production server
+  - url: http://localhost:8080
+    description: Local development server
 security:
   - bearerAuth: []
 tags:

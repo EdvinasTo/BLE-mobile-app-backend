@@ -177,7 +177,9 @@ The authenticated user must be a member of the requested group. A group that doe
 
 ## OpenAPI
 
-The OpenAPI 3.1 specification is in [`docs/openapi.yaml`](../../Downloads/nectere-modified-files-v2/backend/docs/openapi.yaml). It can be opened with Swagger Editor or imported into Postman.
+The OpenAPI 3.1 specification is embedded in the server binary and served at `/openapi.yaml`. Swagger UI is available at `/docs` while the API is running. Locally, open `http://localhost:8080/docs` (or replace `8080` with the configured `PORT`), then select **Local development server** in Swagger UI's server list.
+
+The source specification is [`docs/openapi.yaml`](docs/openapi.yaml). It can also be imported into Swagger Editor or Postman.
 
 ## Run locally
 
