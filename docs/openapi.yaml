@@ -3,7 +3,7 @@ info:
   title: Nectere API
   version: 1.1.0
   description: Complete OpenAPI description of the routes registered by the Nectere Go HTTP server. Protected endpoints
-    require a JWT bearer token. Legacy group and availability routes are documented for backward compatibility.
+    require a JWT bearer token.
 servers:
   - url: https://ble-mobile-app-backend-production.up.railway.app
     description: Production server
@@ -469,74 +469,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-    patch:
-      tags:
-        - Groups
-      summary: Rename a group (legacy body route)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RenameGroupLegacyRequest'
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StatusResponse'
-        '401':
-          description: Missing or invalid bearer token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '400':
-          description: Invalid groupId or name
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Only the group owner can rename the group
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    delete:
-      tags:
-        - Groups
-      summary: Delete a group (legacy query route)
-      parameters:
-        - name: id
-          in: query
-          required: true
-          description: Group ID
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: Successful response
-        '401':
-          description: Missing or invalid bearer token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '400':
-          description: id is required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Only the group owner can delete the group
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
   /api/groups/{groupId}:
     get:
       tags:
@@ -687,79 +619,6 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
           description: Invalid request or missing group ID
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Only the group owner can add members
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /api/groups/members:
-    get:
-      tags:
-        - Groups
-      summary: List group members (legacy query-parameter route)
-      parameters:
-        - name: groupId
-          in: query
-          required: true
-          description: Group ID
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GroupMemberList'
-        '401':
-          description: Missing or invalid bearer token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '400':
-          description: groupId is required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Group membership required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-    post:
-      tags:
-        - Groups
-      summary: Add group members (legacy body route)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AddGroupMembersLegacyRequest'
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StatusResponse'
-        '401':
-          description: Missing or invalid bearer token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '400':
-          description: Invalid request
           content:
             application/json:
               schema:
@@ -1067,62 +926,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/groups/{groupId}/availability:
-    get:
-      tags:
-        - Availability
-      summary: List availability for a group (legacy collection route)
-      description: Pagination metadata is returned in Link, X-Page-Limit, X-Page-Offset, X-Page-Items and X-Total-Count
-        headers.
-      parameters:
-        - name: date
-          in: query
-          required: false
-          description: Filter by date (YYYY-MM-DD)
-          schema: *id003
-        - name: activityId
-          in: query
-          required: false
-          description: Filter by activity ID (legacy collection route)
-          schema:
-            type: string
-            format: uuid
-        - name: limit
-          in: query
-          required: false
-          description: Page size (default 20, max 100)
-          schema: *id004
-        - name: offset
-          in: query
-          required: false
-          description: Number of records to skip
-          schema: *id005
-        - $ref: '#/components/parameters/groupId'
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AvailabilityList'
-          headers: *id002
-        '401':
-          description: Missing or invalid bearer token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Group membership required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Failed to list availability
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
     post:
       tags:
         - Availability
@@ -1861,18 +1664,6 @@ components:
         name:
           type: string
           maxLength: 80
-    RenameGroupLegacyRequest:
-      type: object
-      required:
-        - groupId
-        - name
-      properties:
-        groupId:
-          type: string
-          format: uuid
-        name:
-          type: string
-          maxLength: 80
     GroupMember:
       type: object
       properties:
@@ -1897,20 +1688,6 @@ components:
       required:
         - memberIds
       properties:
-        memberIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-    AddGroupMembersLegacyRequest:
-      type: object
-      required:
-        - groupId
-        - memberIds
-      properties:
-        groupId:
-          type: string
-          format: uuid
         memberIds:
           type: array
           items:
