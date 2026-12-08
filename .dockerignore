@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+README1.md
+Dockerfile
+docker-compose.yml
+
+.github
+*.log
+.idea
+.vscode
+azure-container-group.yaml

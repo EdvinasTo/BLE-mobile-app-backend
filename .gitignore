@@ -1,0 +1,7 @@
+.env
+.idea/
+.vscode/
+*.log
+
+# Azure secrets
+azure-container-group.yaml
